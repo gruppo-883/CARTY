@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARTY - Guida alla Carta & Agenda 2030 (Obiettivo 11)</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf6ec 0%, #eef7ed 50%, #fff3e0 100%);
+      --card-bg: #ffffff;
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --paper-brown: #8d6e63;
+      --agenda-orange: #fd9d24;
+      --agenda-orange-dark: #d97706;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--primary-dark);
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 20px 0 28px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .nav-btn {
+      background: var(--card-bg);
+      border: 2px solid #e2e8f0;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35);
+    }
+
+    .nav-btn[data-tab="agenda"].active {
+      background: var(--agenda-orange);
+      border-color: var(--agenda-orange);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(253, 157, 36, 0.4);
+    }
+
+    .nav-btn[data-tab="quiz"].active {
+      background: var(--paper-brown);
+      border-color: var(--paper-brown);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(141, 110, 99, 0.35);
+    }
+
+    /* Area Mascotte CARTY */
+    .carty-stage {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 28px;
+      border: 3px solid #dcedc8;
+      position: relative;
+      z-index: 5;
+    }
+
+    @media (max-width: 680px) {
+      .carty-stage {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .carty-avatar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .carty-svg {
+      width: 170px;
+      height: 195px;
+      animation: float 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .carty-arm-wave {
+      transform-origin: 148px 118px;
+      animation: wave 2s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-12deg); }
+    }
+
+    .carty-badge {
+      margin-top: 8px;
+      background: #e8f5e9;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+
+    /* Fumetto di CARTY */
+    .speech-bubble {
+      position: relative;
+      background: #f1f8e9;
+      border: 2px solid #c5e1a5;
+      border-radius: 20px;
+      padding: 20px 24px;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 40%;
+      border-width: 10px 14px 10px 0;
+      border-style: solid;
+      border-color: transparent #c5e1a5 transparent transparent;
+      pointer-events: none;
+    }
+
+    @media (max-width: 680px) {
+      .speech-bubble::before {
+        display: none;
+      }
+    }
+
+    .speech-text {
+      font-size: 1.08rem;
+      color: #0f172a;
+      min-height: 68px;
+    }
+
+    .speech-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .btn-small:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-small.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-small.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* Sezioni Contenuto */
+    .section {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      margin-bottom: 14px;
+      font-size: 1.45rem;
+      color: var(--primary-dark);
+    }
+
+    .card.agenda-card h2 {
+      color: var(--agenda-orange-dark);
+    }
+
+    /* Griglia Codici Carta */
+    .codes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .code-box {
+      background: #faf8f5;
+      border: 2px solid #e7e0d8;
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .code-box:hover {
+      border-color: var(--primary);
+      transform: translateY(-3px);
+      background: #f1f8e9;
+    }
+
+    .code-num {
+      display: inline-block;
+      padding: 4px 10px;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .code-abbr {
+      font-weight: 800;
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .code-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Agenda 2030 Obiettivo 11 */
+    .sdg11-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--agenda-orange);
+      color: #fff;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .sdg11-number {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 14px 18px;
+      border-radius: 14px;
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .target-card {
+      border: none;
+      border-left: 5px solid var(--agenda-orange);
+      background: #fffbeb;
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .target-card:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(253, 157, 36, 0.2);
+    }
+
+    .target-card h3 {
+      color: var(--agenda-orange-dark);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .target-card p {
+      color: var(--text);
+      font-size: 0.93rem;
+    }
+
+    /* Quiz */
+    .quiz-progress {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .quiz-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f1f8e9;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .diploma {
+      text-align: center;
+      border: 4px dashed var(--agenda-orange);
+      background: #fffbeb;
+      padding: 28px;
+      border-radius: 20px;
+    }
+
+    .diploma h3 {
+      font-size: 1.6rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌳 Impara con CARTY</h1>
+      <p>Scopri i segreti della carta, metti alla prova le tue conoscenze ed esplora l'Obiettivo 11 dell'Agenda 2030</p>
+    </header>
+
+    <nav>
+      <button type="button" class="nav-btn active" data-tab="carta">📄 Cos'è la Carta</button>
+      <button type="button" class="nav-btn" data-tab="agenda">🏙️ Agenda 2030 - Punto 11</button>
+      <button type="button" class="nav-btn" data-tab="quiz">🎯 Quiz con CARTY</button>
+    </nav>
+
+    <!-- Personaggio CARTY -->
+    <section class="carty-stage">
+      <div class="carty-avatar" id="carty-avatar" title="Cliccami per una curiosità sulla carta!">
+        <svg class="carty-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+          <!-- Corpo foglio di carta con orecchia piegata -->
+          <path d="M52 24 L126 24 L152 50 L152 184 Q152 194 142 194 L52 194 Q42 194 42 184 L42 34 Q42 24 52 24 Z" fill="#fffdf9" stroke="#8d6e63" stroke-width="4" />
+          <!-- Piega angolo in alto a destra -->
+          <path d="M126 24 L126 50 L152 50 Z" fill="#e7dfd5" stroke="#8d6e63" stroke-width="3" stroke-linejoin="round" />
+          <!-- Righe quaderno -->
+          <line x1="56" y1="68" x2="138" y2="68" stroke="#bbdefb" stroke-width="2.5" />
+          <line x1="56" y1="145" x2="138" y2="145" stroke="#bbdefb" stroke-width="2.5" />
+          <line x1="56" y1="163" x2="138" y2="163" stroke="#bbdefb" stroke-width="2.5" />
+          <!-- Occhi -->
+          <circle cx="82" cy="96" r="7" fill="#1e293b" />
+          <circle cx="84" cy="94" r="2.2" fill="#ffffff" />
+          <circle cx="114" cy="96" r="7" fill="#1e293b" />
+          <circle cx="116" cy="94" r="2.2" fill="#ffffff" />
+          <!-- Guance -->
+          <ellipse cx="70" cy="108" rx="6" ry="3.5" fill="#ffab91" opacity="0.8" />
+          <ellipse cx="126" cy="108" rx="6" ry="3.5" fill="#ffab91" opacity="0.8" />
+          <!-- Bocca dinamica -->
+          <path id="carty-mouth" d="M86 116 Q98 130 110 116" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <!-- Braccio sinistro -->
+          <path d="M42 118 Q20 132 28 152" fill="none" stroke="#8d6e63" stroke-width="6" stroke-linecap="round" />
+          <!-- Braccio destro che saluta -->
+          <g class="carty-arm-wave">
+            <path d="M152 118 Q178 96 174 74" fill="none" stroke="#8d6e63" stroke-width="6" stroke-linecap="round" />
+            <circle cx="174" cy="72" r="6" fill="#2e7d32" />
+          </g>
+          <!-- Piedini -->
+          <path d="M80 194 L80 212 L68 212" fill="none" stroke="#5d4037" stroke-width="6" stroke-linecap="round" />
+          <path d="M116 194 L116 212 L128 212" fill="none" stroke="#5d4037" stroke-width="6" stroke-linecap="round" />
+        </svg>
+        <span class="carty-badge">CARTY</span>
+      </div>
+
+      <div class="speech-bubble">
+        <div class="speech-text" id="speech-text"></div>
+        <div class="speech-controls" id="speech-controls">
+          <button type="button" class="btn-small secondary" id="btn-prev">⬅️ Indietro</button>
+          <button type="button" class="btn-small" id="btn-next">Avanti ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 1: COS'È LA CARTA -->
+    <section id="sec-carta" class="section active">
+      <div class="card">
+        <h2>📄 Cos'è la carta e come si ricicla</h2>
+        <p>La <strong>carta</strong> nasce dalla <em>cellulosa</em>, una fibra naturale ricavata dal legno degli alberi o dal macero di carta già usata. È un materiale biodegradabile e altamente riciclabile: una fibra di cellulosa può essere riutilizzata fino a <strong>7 volte</strong> prima di diventare troppo corta!</p>
+        <p style="margin-top:10px; color: var(--muted);">👇 Clicca su un codice della carta qui sotto per far spiegare a <strong>CARTY</strong> dove si trova e come smaltirlo:</p>
+
+        <div class="codes-grid">
+          <button type="button" class="code-box" data-code="PAP20">
+            <span class="code-num">PAP 20</span>
+            <span class="code-abbr">Cartone ondulato</span>
+            <span class="code-desc">Scatole da spedizione</span>
+          </button>
+          <button type="button" class="code-box" data-code="PAP21">
+            <span class="code-num">PAP 21</span>
+            <span class="code-abbr">Cartoncino</span>
+            <span class="code-desc">Scatole pasta e cereali</span>
+          </button>
+          <button type="button" class="code-box" data-code="PAP22">
+            <span class="code-num">PAP 22</span>
+            <span class="code-abbr">Carta</span>
+            <span class="code-desc">Quaderni e giornali</span>
+          </button>
+          <button type="button" class="code-box" data-code="CPAP81">
+            <span class="code-num">C/PAP 81</span>
+            <span class="code-abbr">Carta + Plastica</span>
+            <span class="code-desc">Sacchetti finestrati</span>
+          </button>
+          <button type="button" class="code-box" data-code="CPAP84">
+            <span class="code-num">C/PAP 84</span>
+            <span class="code-abbr">Poliaccoppiato</span>
+            <span class="code-desc">Cartoni latte e succhi</span>
+          </button>
+          <button type="button" class="code-box" data-code="FSC">
+            <span class="code-num">FSC</span>
+            <span class="code-abbr">Foreste Gestite</span>
+            <span class="code-desc">Marchio sostenibile</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: AGENDA 2030 PUNTO 11 -->
+    <section id="sec-agenda" class="section">
+      <div class="card agenda-card">
+        <div class="sdg11-header">
+          <div class="sdg11-number">11</div>
+          <div>
+            <h2 style="color:#fff; margin:0;">Città e comunità sostenibili (Agenda 2030)</h2>
+            <p style="opacity:0.95; font-size:0.95rem;">Rendere le città e gli insediamenti umani inclusivi, sicuri, duraturi e sostenibili.</p>
+          </div>
+        </div>
+
+        <p style="margin-bottom:16px;">Perché <strong>CARTY</strong> ti parla dell'<strong>Obiettivo 11</strong> dell'Agenda 2030 ONU? Perché nelle città produciamo la maggior parte dei rifiuti di carta e cartone, e una raccolta differenziata efficiente rende i quartieri più puliti, riduce l'inquinamento e protegge gli spazi verdi! Clicca su un traguardo:</p>
+
+        <div class="targets-grid">
+          <button type="button" class="target-card" data-sdg="11.1">
+            <h3>Traguardo 11.1 — Quartieri sicuri</h3>
+            <p>Garantire a tutti l'accesso ad alloggi e servizi di base adeguati, sicuri e sostenibili, migliorando la qualità della vita urbana.</p>
+          </button>
+          <button type="button" class="target-card" data-sdg="11.6">
+            <h3>Traguardo 11.6 — Gestione dei rifiuti urbani</h3>
+            <p>Ridurre l'impatto ambientale negativo delle città, prestando attenzione alla qualità dell'aria e alla <strong>gestione dei rifiuti</strong>.</p>
+          </button>
+          <button type="button" class="target-card" data-sdg="11.7">
+            <h3>Traguardo 11.7 — Parchi e spazi verdi</h3>
+            <p>Fornire accesso universale a spazi verdi e pubblici sicuri, inclusivi e accessibili a bambini, anziani e famiglie.</p>
+          </button>
+          <button type="button" class="target-card" data-sdg="11.b">
+            <h3>Traguardo 11.b — Città resilienti</h3>
+            <p>Adottare politiche urbane integrate per l'uso efficiente delle risorse e la mitigazione dei cambiamenti climatici.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: QUIZ -->
+    <section id="sec-quiz" class="section">
+      <div class="card">
+        <h2>🎯 Sfida il Quiz di CARTY</h2>
+        <div class="quiz-progress">
+          <div class="quiz-progress-bar" id="quiz-bar"></div>
+        </div>
+        <div id="quiz-area"></div>
+      </div>
+    </section>
+
+    <footer>
+      Progetto educativo su Carta & Agenda 2030 (Obiettivo 11) • Pronto per GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    const dialogues = {
+      carta: [
+        "Ciao! Sono CARTY! Sono un foglio di carta riciclata e sono felicissimo di conoscerti! Lo sai che la carta nasce dalle fibre di cellulosa degli alberi e può rinascere molte volte?",
+        "A differenza della plastica, la carta in natura si degrada in pochi mesi, ma buttarla per terra è comunque uno spreco enorme di alberi, acqua ed energia!",
+        "Attenzione agli errori nel bidone della carta: scontrini su carta termica, fazzoletti usati e cartoni della pizza molto unti NON vanno nella carta!"
+      ],
+      agenda: [
+        "Eccoci al Punto 11 dell'Agenda 2030: Città e Comunità Sostenibili! Sai perché un foglio di carta come me tiene così tanto alle città?",
+        "Il Traguardo 11.6 chiede alle città di ridurre il loro impatto ambientale proprio partendo dalla raccolta differenziata e dalla gestione dei rifiuti urbani!",
+        "Quando appiattisci le scatole di cartone prima di buttarle e usi la carta fronte-retro a scuola, aiuti la tua città a risparmiare risorse e a proteggere parchi e foreste."
+      ],
+      quiz: [
+        "Benvenuto nel mio Quiz! Ho preparato 6 domande su carta, raccolta differenziata e Obiettivo 11 dell'Agenda 2030. Sei pronto a rispondere?"
+      ]
+    };
+
+    const codeDetails = {
+      PAP20: "PAP 20 (Cartone ondulato): è il materiale delle scatole da imballaggio e spedizione. Prima di metterlo nel bidone della carta, ricordati di schiacciarlo per ridurre il volume!",
+      PAP21: "PAP 21 (Cartone non ondulato / cartoncino): lo trovi nelle scatole di pasta, riso, cereali e dentifricio. Ricordati di togliere eventuali buste di plastica interne!",
+      PAP22: "PAP 22 (Carta): è la carta di quaderni, libri, giornali e fogli da stampa. Riciclarla permette di produrre nuova carta risparmiando alberi e acqua.",
+      CPAP81: "C/PAP 81 (Carta e plastica): sono i sacchetti del pane con la finestrella trasparente. Controlla le regole del tuo comune: spesso si separano o vanno nella raccolta dedicata.",
+      CPAP84: "C/PAP 84 (Cartoni per bevande, es. Tetra Pak): contengono carta, plastica e alluminio. In moltissimi comuni italiani vanno nella carta o nel multimateriale, sempre ben svuotati e schiacciati!",
+      FSC: "Marchio FSC (Forest Stewardship Council): garantisce che la carta proviene da foreste gestite in modo responsabile, dove si ripiantano gli alberi e si tutela la biodiversità."
+    };
+
+    const sdgDetails = {
+      "11.1": "Traguardo 11.1: entro il 2030 ogni persona deve poter vivere in case e quartieri sicuri, dignitosi e dotati di servizi essenziali, inclusa la raccolta porta a porta dei rifiuti!",
+      "11.6": "Traguardo 11.6: è il cuore ecologico dell'Obiettivo 11! Le città devono ridurre l'inquinamento atmosferico e gestire in modo sostenibile i rifiuti urbani come carta e cartone.",
+      "11.7": "Traguardo 11.7: avere parchi, alberi e spazi verdi puliti in città migliora l'aria e la salute di tutti. Riciclare la carta aiuta proprio a proteggere gli alberi!",
+      "11.b": "Traguardo 11.b: le città sostenibili pianificano il futuro usando le risorse con intelligenza, promuovendo l'economia circolare e il riciclo a livello locale."
+    };
+
+    const randomFacts = [
+      "Lo sapevi? Riciclare una tonnellata di carta salva circa 15 alberi e fa risparmiare migliaia di litri d'acqua!",
+      "Curiosità: le fibre di cellulosa della carta possono essere riciclate fino a 7 volte prima di diventare troppo corte!",
+      "Attenzione agli scontrini: molti sono stampati su carta termica e vanno nell'indifferenziato, non nella carta!"
+    ];
+
+    const quizQuestions = [
+      {
+        q: "1. Da quale fibra naturale viene ricavata principalmente la carta?",
+        options: ["Dalla cellulosa del legno", "Dal petrolio raffinato", "Dalla sabbia silicea"],
+        correct: 0,
+        feedback: "Esatto! La carta è composta da fibre di cellulosa ricavate dal legno o dalla carta riciclata."
+      },
+      {
+        q: "2. Qual è il tema centrale dell'Obiettivo 11 dell'Agenda 2030?",
+        options: ["Città e comunità sostenibili", "Esplorazione spaziale", "Pesca oceanica industriale"],
+        correct: 0,
+        feedback: "Perfetto! L'Obiettivo 11 punta a rendere le città e le comunità inclusive, sicure e sostenibili."
+      },
+      {
+        q: "3. Quale di questi oggetti NON va buttato nella raccolta della carta?",
+        options: ["Un quaderno usato senza copertina in plastica", "Un fazzoletto di carta usato o uno scontrino termico", "Una scatola di cartone delle scarpe"],
+        correct: 1,
+        feedback: "Bravissimo! Fazzoletti sporchi e scontrini su carta termica contaminano il riciclo della carta."
+      },
+      {
+        q: "4. Quale traguardo dell'Obiettivo 11 riguarda direttamente la gestione dei rifiuti urbani?",
+        options: ["Traguardo 11.6", "Traguardo 2.1", "Traguardo 7.3"],
+        correct: 0,
+        feedback: "Ottimo! Il Traguardo 11.6 si concentra sulla riduzione dell'impatto ambientale delle città e sulla gestione dei rifiuti."
+      },
+      {
+        q: "5. Quante volte circa può essere riciclata la fibra di cellulosa della carta?",
+        options: ["Solo 1 volta", "Fino a 7 volte", "100 volte senza perdere qualità"],
+        correct: 1,
+        feedback: "Corretto! A ogni ciclo le fibre si accorciano un po', permettendo fino a circa 7 riutilizzi."
+      },
+      {
+        q: "6. Cosa indica il simbolo PAP 20 su una scatola?",
+        options: ["Cartone ondulato riciclabile", "Vetro trasparente", "Plastica rigida"],
+        correct: 0,
+        feedback: "Grande! PAP 20 identifica il cartone ondulato, perfetto per la raccolta della carta dopo averlo appiattito."
+      }
+    ];
+
+    let currentTab = "carta";
+    let dialogueIndex = 0;
+    let typingTimer = null;
+    let currentQuestion = 0;
+    let score = 0;
+
+    function setMood(mood) {
+      const mouth = document.getElementById("carty-mouth");
+      if (!mouth) return;
+      if (mood === "happy") {
+        mouth.setAttribute("d", "M84 114 Q98 134 112 114 Z");
+      } else if (mood === "surprised") {
+        mouth.setAttribute("d", "M93 118 A5 5 0 1 0 103 118 A5 5 0 1 0 93 118");
+      } else {
+        mouth.setAttribute("d", "M86 116 Q98 130 110 116");
+      }
+    }
+
+    function speak(text, mood = "normal") {
+      clearInterval(typingTimer);
+      setMood(mood);
+      const box = document.getElementById("speech-text");
+      if (!box) return;
+      box.textContent = "";
+      let i = 0;
+      typingTimer = setInterval(() => {
+        box.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typingTimer);
+        }
+      }, 15);
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      dialogueIndex = 0;
+
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      const targetSection = document.getElementById("sec-" + tab);
+      if (targetSection) targetSection.classList.add("active");
+
+      const controls = document.getElementById("speech-controls");
+      if (controls) {
+        controls.style.display = tab === "quiz" ? "none" : "flex";
+      }
+
+      speak(dialogues[tab][0], "happy");
+
+      if (tab === "quiz") {
+        startQuiz();
+      }
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const area = document.getElementById("quiz-area");
+      const bar = document.getElementById("quiz-bar");
+      if (!area || !bar) return;
+
+      bar.style.width = ((currentQuestion / quizQuestions.length) * 100) + "%";
+
+      if (currentQuestion >= quizQuestions.length) {
+        bar.style.width = "100%";
+        const msg = score >= 5
+          ? `Fantastico! Hai totalizzato ${score} su ${quizQuestions.length}! Sei un vero campione del riciclo e delle città sostenibili!`
+          : `Hai totalizzato ${score} su ${quizQuestions.length}! Rileggi le mie schede e riprova per migliorare il punteggio!`;
+        speak(msg, "happy");
+
+        area.innerHTML = `
+          <div class="diploma">
+            <h3>🏆 Diploma di Eco-Cittadino</h3>
+            <p>Rilasciato ufficialmente da <strong>CARTY</strong></p>
+            <p style="font-size:1.2rem; margin:14px 0;">Punteggio finale: <strong>${score} / ${quizQuestions.length}</strong></p>
+            <button type="button" class="btn-small" id="btn-restart-quiz">🔄 Gioca di nuovo</button>
+          </div>
+        `;
+
+        document.getElementById("btn-restart-quiz").addEventListener("click", startQuiz);
+        return;
+      }
+
+      const item = quizQuestions[currentQuestion];
+      area.innerHTML = `
+        <div class="quiz-question">${item.q}</div>
+        <div class="quiz-options">
+          ${item.options.map((opt, idx) => `
+            <button type="button" class="option-btn" data-index="${idx}">${opt}</button>
+          `).join("")}
+        </div>
+        <div id="next-q-wrap" style="margin-top:18px; text-align:right; display:none;">
+          <button type="button" class="btn-small" id="btn-next-q">Prossima domanda ➡️</button>
+        </div>
+      `;
+
+      area.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = Number(btn.getAttribute("data-index"));
+          const allBtns = area.querySelectorAll(".option-btn");
+          allBtns.forEach((b) => { b.disabled = true; });
+
+          if (selected === item.correct) {
+            btn.classList.add("correct");
+            score++;
+            speak("🎉 " + item.feedback, "happy");
+          } else {
+            btn.classList.add("wrong");
+            allBtns[item.correct].classList.add("correct");
+            speak("Ops! Non proprio. " + item.feedback, "surprised");
+          }
+
+          document.getElementById("next-q-wrap").style.display = "block";
+        });
+      });
+
+      document.getElementById("btn-next-q").addEventListener("click", () => {
+        currentQuestion++;
+        renderQuestion();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Navigazione schede
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchTab(btn.getAttribute("data-tab"), btn);
+        });
+      });
+
+      // Controlli fumetto
+      document.getElementById("btn-next").addEventListener("click", () => {
+        const list = dialogues[currentTab];
+        if (dialogueIndex < list.length - 1) {
+          dialogueIndex++;
+          speak(list[dialogueIndex]);
+        } else {
+          speak("Hai letto tutti i miei consigli di questa sezione! Esplora le schede qui sotto o passa al Quiz!", "happy");
+        }
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        const list = dialogues[currentTab];
+        if (dialogueIndex > 0) {
+          dialogueIndex--;
+          speak(list[dialogueIndex]);
+        }
+      });
+
+      // Clic sull'avatar CARTY
+      document.getElementById("carty-avatar").addEventListener("click", () => {
+        const fact = randomFacts[Math.floor(Math.random() * randomFacts.length)];
+        speak(fact, "surprised");
+      });
+
+      // Clic sui codici della carta
+      document.querySelectorAll(".code-box").forEach((box) => {
+        box.addEventListener("click", () => {
+          const code = box.getAttribute("data-code");
+          if (codeDetails[code]) speak(codeDetails[code], "happy");
+        });
+      });
+
+      // Clic sui traguardi Agenda 2030 - Punto 11
+      document.querySelectorAll(".target-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const sdg = card.getAttribute("data-sdg");
+          if (sdgDetails[sdg]) speak(sdgDetails[sdg], "happy");
+        });
+      });
+
+      // Messaggio iniziale
+      speak(dialogues.carta[0], "happy");
+    });
+  </script>
+</body>
+</html>
